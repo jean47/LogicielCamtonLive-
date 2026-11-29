@@ -1,0 +1,65 @@
+name: Construire la version Linux
+
+# Publie AppImage et .deb sur la même release que la version Windows. Job séparé :
+# un souci côté Linux ne bloque jamais la sortie Windows.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag à construire (ex. v0.6.0)'
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Vérifier que le tag correspond à package.json
+        run: |
+          tag="${RELEASE_TAG#v}"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $tag différent de package.json ($version)"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Construire l’interface
+        run: npm run build
+
+      - name: Récupérer FFmpeg Linux
+        run: npm run ffmpeg:fetch
+
+      - name: Empaqueter AppImage et deb
+        run: npx electron-builder --linux AppImage deb --x64
+
+      - name: Lister les fichiers produits
+        run: ls -la release/*.AppImage release/*.deb
+
+      - name: Publier sur la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${RELEASE_TAG#v}"
+          gh release view "v$tag" >/dev/null 2>&1 || gh release create "v$tag" --title "Camton Live $tag" --notes "Version $tag"
+          gh release upload "v$tag" release/*.AppImage release/*.deb --clobber
