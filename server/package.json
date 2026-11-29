@@ -1,0 +1,17 @@
+{
+  "name": "camton-live-auth",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Comptes Camton Live : inscription, connexion par code envoyé par e-mail.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

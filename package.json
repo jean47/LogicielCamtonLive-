@@ -1,6 +1,6 @@
 {
   "name": "camton-live",
-  "version": "0.5.13",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -18,7 +18,8 @@
     "publish:update": "node scripts/publish-update.mjs",
     "sign:local": "node scripts/sign-local.mjs",
     "sign:verify": "node scripts/sign-local.mjs --verify",
-    "release:win": "npm run desktop:win && npm run sign:verify && node scripts/publish-release.mjs"
+    "release:win": "npm run desktop:win && npm run sign:verify && node scripts/publish-release.mjs",
+    "desktop:linux": "npm run ffmpeg:fetch && npm run build && electron-builder --linux AppImage deb --x64"
   },
   "build": {
     "appId": "fr.camtonlive.desktop",
@@ -37,15 +38,6 @@
     ],
     "extraResources": [
       {
-        "from": "vendor/ffmpeg/win-x64",
-        "to": "ffmpeg",
-        "filter": [
-          "bin/**/*",
-          "LICENSE.txt",
-          "BUILD-INFO.txt"
-        ]
-      },
-      {
         "from": "licenses/ThirdPartyNotices.txt",
         "to": "licenses/ThirdPartyNotices.txt"
       }
@@ -55,7 +47,39 @@
         "zip"
       ],
       "icon": "build/icon.ico",
-      "artifactName": "Camton-Live-Portable-${version}-${arch}.${ext}"
+      "artifactName": "Camton-Live-Portable-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "vendor/ffmpeg/win-x64",
+          "to": "ffmpeg",
+          "filter": [
+            "bin/**/*",
+            "LICENSE.txt",
+            "BUILD-INFO.txt"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "executableName": "camton-live",
+      "artifactName": "Camton-Live-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "vendor/ffmpeg/linux-x64",
+          "to": "ffmpeg",
+          "filter": [
+            "bin/**/*",
+            "LICENSE.txt",
+            "BUILD-INFO.txt"
+          ]
+        }
+      ]
     }
   },
   "devDependencies": {

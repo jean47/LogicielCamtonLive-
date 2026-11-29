@@ -21,6 +21,13 @@ const ENCODERS = `Encoders:
  V....D h264_mf              H264 via MediaFoundation (codec h264)
  A....D aac                  AAC (Advanced Audio Coding)`;
 
+const LINUX_ENCODERS = `Encoders:
+ V..... = Video
+ A..... = Audio
+ ------
+ V....D libopenh264          OpenH264 H.264 / AVC / MPEG-4 AVC (codec h264)
+ A....D aac                  AAC (Advanced Audio Coding)`;
+
 function ffmpegStub({ encoders = ENCODERS, fail = '', failProbe = [], progress = '' } = {}) {
   const probe = `if [ "$1" = "-hide_banner" ] && [ "$2" = "-encoders" ]; then
   cat <<'LIST'
@@ -60,7 +67,7 @@ function harness(t, options = {}) {
   const engine = createStreamEngine({
     app: { isPackaged: false },
     emit: (event) => events.push(event),
-    deps: { platform: 'win32', arch: 'x64', resolveExecutable: () => executable },
+    deps: { platform: options.platform || 'win32', arch: 'x64', resolveExecutable: () => executable },
   });
   t.after(async () => {
     await engine.stop().catch(() => {});
@@ -304,15 +311,25 @@ test('a build without the AAC encoder is rejected before going live', async (t) 
   await assert.rejects(engine.start({ platforms: ['twitch'], profileName: 'balanced', credentials: CREDENTIALS }), /audio AAC est absent/);
 });
 
-test('the engine refuses to run outside the Windows x64 application', async () => {
+test('the engine refuses a platform without a bundled FFmpeg', async () => {
   const events = [];
   const engine = createStreamEngine({
     app: { isPackaged: false },
     emit: (event) => events.push(event),
-    deps: { platform: 'linux', arch: 'x64', resolveExecutable: () => '/nonexistent/ffmpeg' },
+    deps: { platform: 'darwin', arch: 'arm64', resolveExecutable: () => '/nonexistent/ffmpeg' },
   });
-  await assert.rejects(engine.start({ platforms: ['twitch'], profileName: 'balanced', credentials: CREDENTIALS }), /Windows x64/);
+  await assert.rejects(engine.start({ platforms: ['twitch'], profileName: 'balanced', credentials: CREDENTIALS }), /pas disponible/);
   assert.equal(engine.isActive(), false);
+});
+
+test('the engine runs on Linux x64 with the software H.264 encoder', async (t) => {
+  const { engine, events } = harness(t, { encoders: LINUX_ENCODERS, platform: 'linux' });
+  await engine.start({ platforms: ['twitch'], profileName: 'balanced', credentials: CREDENTIALS });
+  assert.equal(engine.isActive(), true);
+  const encoding = await waitFor(events, (event) => event.platform === 'twitch' && event.status === 'encoding');
+  assert.match(encoding.message, /Encodage local actif/);
+  assert.equal(engine.getDiagnostics().encoder.name, 'libopenh264');
+  await engine.stop();
 });
 
 test('a missing FFmpeg binary is reported with the packaging hint', async (t) => {

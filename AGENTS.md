@@ -58,6 +58,18 @@ npm run desktop:win    # ffmpeg:fetch + build + electron-builder (ZIP portable)
 - Piste `desktop` (« Sortie du PC ») : capture de la sortie audio par défaut via `onCaptureDesktopAudio` (loopback), indépendante de la source vidéo et du direct — `releaseCaptures()` la laisse allumée.
 - `main.js` ne fait que relayer : `setSourceStream()` à l’aperçu, `ensurePrimaryMic()` + `getOutputStream()` au démarrage du direct, `releaseCaptures()` à l’arrêt.
 
+## Comptes et connexion
+
+- `server/` : serveur d'authentification séparé (Node 22, sans dépendance obligatoire). Inscription, mot de passe scrypt, code à six chiffres par e-mail (HMAC, 10 min, usage unique, 5 essais), sessions hachées. Voir `server/README.md` pour le déploiement (systemd + Caddy + SMTP).
+- `electron/auth-client.cjs` : appels HTTP depuis le processus principal uniquement ; le jeton de session est chiffré par `safeStorage` dans `session.bin`.
+- `src/auth-screen.js` : écran de compte. **Il ne s'affiche que si un serveur est configuré** (`CAMTON_API_URL` ou `auth.json` dans le dossier de données). Sans serveur, l'application s'ouvre comme avant : ne jamais rendre cette porte obligatoire par défaut.
+
+## Accessibilité
+
+- Chaque bouton icône porte un `aria-label` ; les états basculés exposent `aria-pressed`.
+- Cibles d'au moins 32 px pour les boutons du mixage, lien d'évitement « Aller au contenu principal ».
+- Les états qui changent (`#streamStatus`, `#readinessText`, messages du compte) sont en `aria-live="polite"`.
+
 ## Nouveautés et publication
 
 - `src/release-notes.json` doit porter la même version que `package.json` (test dédié dans `src/whats-new.test.js`).

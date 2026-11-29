@@ -5,6 +5,7 @@ const path = require('node:path');
 // fabrication du ZIP : c'est le seul moment où l'on peut signer l'exécutable
 // avant qu'il soit enfermé dans l'archive.
 module.exports = async function afterPack(context) {
+  if (context?.electronPlatformName !== 'win32') return;
   const { signFiles } = await import('./sign-windows.mjs');
   const appOutDir = context?.appOutDir;
   if (!appOutDir) return;

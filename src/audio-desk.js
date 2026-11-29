@@ -72,8 +72,8 @@ function trackMarkup(track, config, devices, removable, anySolo, hint) {
       </div>
       <input class="track-volume" data-role="volume" type="range" min="0" max="100" step="1" value="${Math.round(track.volume * 100)}" aria-label="Volume de ${config.label}">
       <output class="track-value">${Math.round(track.volume * 100)}%</output>
-      <button class="mixer-btn" data-action="mute" type="button" aria-pressed="${track.muted}" title="Couper le son de ${config.label}">M</button>
-      <button class="mixer-btn" data-action="solo" type="button" aria-pressed="${track.solo}" title="Écouter seulement ${config.label}">S</button>
+      <button class="mixer-btn" data-action="mute" type="button" aria-pressed="${track.muted}" aria-label="Couper le son de ${config.label}" title="Couper le son de ${config.label}">M</button>
+      <button class="mixer-btn" data-action="solo" type="button" aria-pressed="${track.solo}" aria-label="Écouter seulement ${config.label}" title="Écouter seulement ${config.label}">S</button>
       ${removable ? `<button class="mixer-btn mixer-btn--remove" data-action="remove" type="button" title="Retirer ${config.label}" aria-label="Retirer ${config.label}">×</button>` : '<span class="mixer-btn mixer-btn--ghost" aria-hidden="true"></span>'}
     </li>`;
 }

@@ -49,6 +49,11 @@ contextBridge.exposeInMainWorld('lumaCastDesktop', Object.freeze({
   checkUpdates: () => ipcRenderer.invoke('updates:check'),
   downloadUpdate: () => ipcRenderer.invoke('updates:download'),
   installUpdate: () => ipcRenderer.invoke('updates:install'),
+  authStatus: () => ipcRenderer.invoke('auth:status'),
+  authSignup: (email, password) => ipcRenderer.invoke('auth:signup', email, password),
+  authLogin: (email, password) => ipcRenderer.invoke('auth:login', email, password),
+  authVerify: (email, code) => ipcRenderer.invoke('auth:verify', email, code),
+  authLogout: () => ipcRenderer.invoke('auth:logout'),
   revealUpdateFile: () => ipcRenderer.invoke('updates:reveal-installer'),
   onUpdateState,
 }));

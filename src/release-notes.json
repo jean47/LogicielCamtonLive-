@@ -1,9 +1,10 @@
 {
-  "version": "0.5.13",
+  "version": "0.6.0",
   "notes": [
-    "La piste « Sortie du PC » liste d’abord les câbles virtuels (VB-Cable, Voicemeeter) et le Mixage stéréo, signalés comme tels.",
-    "Ces entrées s’ouvrent sans réduction de bruit, sans annulation d’écho et sans gain automatique : la musique et le son du jeu ne sont plus déformés.",
-    "Deux boutons sur la piste : « Tester » écoute quatre secondes et dit si du son arrive vraiment ; « Câblage » affiche la marche à suivre pas à pas.",
+    "Nouveau : un compte Camton Live. Inscription, puis connexion avec un code à six chiffres reçu par e-mail. Les clés de diffusion restent sur ton poste, jamais sur le serveur.",
+    "L’écran de compte ne s’affiche que lorsqu’un serveur de comptes est configuré : sans réglage, l’application s’ouvre exactement comme avant.",
+    "Tous les boutons ont maintenant un nom lisible par un lecteur d’écran, un contour de focus visible et une cible d’au moins 32 px.",
+    "Un lien « Aller au contenu principal » apparaît au premier Tab, et les changements d’état du direct sont annoncés.",
     "Camton Live reste en bêta jusqu’à la version 1.0.0."
   ]
 }

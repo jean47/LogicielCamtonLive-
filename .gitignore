@@ -7,3 +7,6 @@ vendor/ffmpeg/win-x64/
 dist-update/
 updates/
 captures-camton-live.zip
+vendor/ffmpeg/linux-x64/
+server/data/
+server/node_modules/

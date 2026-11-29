@@ -9,6 +9,7 @@
     <title>Camton Live — Ton studio de live</title>
   </head>
   <body>
+    <a class="skip-link" href="#studio">Aller au contenu principal</a>
     <div class="shell">
       <aside class="sidebar" aria-label="Navigation principale">
         <a class="brand" href="#studio" aria-label="Camton Live, retour au studio">
@@ -40,7 +41,8 @@
         <header class="topbar">
           <p class="crumbs"><span>Camton Live</span><span class="crumbs-sep" aria-hidden="true">/</span><strong>Studio</strong></p>
           <div class="topbar-tools">
-            <button class="pill pill-button" id="appVersionPill" type="button" title="Vérifier les mises à jour">Bêta</button>
+            <button class="pill pill-button hidden" id="accountPill" type="button" aria-label="Ton compte Camton Live">Compte</button>
+            <button class="pill pill-button" id="appVersionPill" type="button" aria-label="Version bêta : vérifier les mises à jour" title="Vérifier les mises à jour">Bêta</button>
             <button class="icon-button" id="helpTopBtn" type="button" aria-label="Ouvrir le guide" title="Guide">?</button>
             <span class="avatar"><img src="/camton-live-logo.png" alt="Camton Live" /></span>
           </div>
@@ -136,7 +138,7 @@
                   <label class="field-label" for="captureCardSelect">Périphérique vidéo détecté</label>
                   <div class="field-row">
                     <select id="captureCardSelect"><option value="">Aucun appareil listé</option></select>
-                    <button class="button button-secondary" id="scanBtn" type="button" title="Détecter les appareils">↻ <span>Scanner</span></button>
+                    <button class="button button-secondary" id="scanBtn" type="button" aria-label="Scanner les appareils connectés" title="Détecter les appareils">↻ <span>Scanner</span></button>
                   </div>
                   <button class="button button-secondary button-block" id="connectCardBtn" type="button"><span aria-hidden="true">▧</span> Tester la carte de capture</button>
                   <p class="microcopy" id="captureHelp">La carte apparaît généralement comme une caméra USB. Une carte HDMI est nécessaire&nbsp;; le câble HDMI seul ne suffit pas.</p>
@@ -165,7 +167,7 @@
                   <span class="master-label">Master</span>
                   <span class="meter master-meter" aria-hidden="true"><span class="meter-fill" id="masterLevel"></span></span>
                   <input class="track-volume" id="masterVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volume général du direct">
-                  <button class="mixer-btn" id="masterMuted" type="button" aria-pressed="false" title="Couper tout le son">M</button>
+                  <button class="mixer-btn" id="masterMuted" type="button" aria-pressed="false" aria-label="Couper tout le son" title="Couper tout le son">M</button>
                 </div>
               </header>
 
@@ -217,10 +219,10 @@
                   <input id="overlayScale" type="range" min="12" max="40" step="1" value="22" />
                 </label>
                 <div class="scene-corners" role="group" aria-label="Coin de la vignette">
-                  <button class="mixer-btn corner-btn is-active" type="button" data-corner="br" title="En bas à droite">↘</button>
-                  <button class="mixer-btn corner-btn" type="button" data-corner="bl" title="En bas à gauche">↙</button>
-                  <button class="mixer-btn corner-btn" type="button" data-corner="tr" title="En haut à droite">↗</button>
-                  <button class="mixer-btn corner-btn" type="button" data-corner="tl" title="En haut à gauche">↖</button>
+                  <button class="mixer-btn corner-btn is-active" type="button" data-corner="br" aria-pressed="true" aria-label="Vignette en bas à droite" title="En bas à droite">↘</button>
+                  <button class="mixer-btn corner-btn" type="button" data-corner="bl" aria-pressed="false" aria-label="Vignette en bas à gauche" title="En bas à gauche">↙</button>
+                  <button class="mixer-btn corner-btn" type="button" data-corner="tr" aria-pressed="false" aria-label="Vignette en haut à droite" title="En haut à droite">↗</button>
+                  <button class="mixer-btn corner-btn" type="button" data-corner="tl" aria-pressed="false" aria-label="Vignette en haut à gauche" title="En haut à gauche">↖</button>
                 </div>
               </div>
               <p class="microcopy" id="sceneHint">La composition remplace l’image brute : l’aperçu, le direct et l’enregistrement utilisent la même scène.</p>
@@ -328,10 +330,10 @@
         <section class="dock" aria-label="Contrôle du direct">
           <div class="dock-status">
             <span class="status-dot muted" id="streamDot" aria-hidden="true"></span>
-            <div class="dock-status-copy"><small>État du direct</small><strong id="streamStatus">Aucun direct en cours</strong></div>
+            <div class="dock-status-copy"><small>État du direct</small><strong id="streamStatus" role="status" aria-live="polite">Aucun direct en cours</strong></div>
             <strong class="dock-timer hidden" id="demoTimer">00:00</strong>
           </div>
-          <p class="dock-hint" id="readinessText">Configure une destination, choisis une source et vérifie ton micro.</p>
+          <p class="dock-hint" id="readinessText" aria-live="polite">Configure une destination, choisis une source et vérifie ton micro.</p>
           <div class="dock-actions">
             <button class="button button-secondary rec-button" id="recBtn" type="button"><span aria-hidden="true">●</span> Enregistrer</button>
             <button class="button button-secondary" id="demoBtn" type="button"><span aria-hidden="true">▷</span> Essayer la démo locale</button>
@@ -363,6 +365,31 @@
       </div>
     </section>
 
+    <div class="auth-gate hidden" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <form class="auth-card" id="authForm" novalidate>
+        <p class="overline" id="authEyebrow">Compte</p>
+        <h2 id="authTitle">Ton compte Camton</h2>
+        <p class="auth-copy" id="authCopy">Crée ton compte ou connecte-toi.</p>
+        <label class="auth-field" id="authEmailField">
+          <span>Adresse e-mail</span>
+          <input id="authEmail" type="email" autocomplete="email" required>
+        </label>
+        <label class="auth-field" id="authPasswordField">
+          <span>Mot de passe</span>
+          <input id="authPassword" type="password" autocomplete="new-password" minlength="10" required>
+          <small>10 caractères minimum.</small>
+        </label>
+        <label class="auth-field hidden" id="authCodeField">
+          <span>Code reçu par e-mail</span>
+          <input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        </label>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <div class="auth-actions">
+          <button class="button button-primary" id="authSubmit" type="submit">Créer mon compte</button>
+          <button class="button button-secondary" id="authSwitch" type="button">J’ai déjà un compte</button>
+        </div>
+      </form>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-mark" aria-hidden="true">✓</span><span id="toastText"></span></div>
 
     <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">

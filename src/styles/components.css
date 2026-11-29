@@ -1217,3 +1217,63 @@ select:hover { border-color: #514680; }
   padding: 2px 9px;
 }
 .track-test:hover { border-color: var(--gold-soft); color: var(--text); }
+
+.skip-link {
+  background: var(--gold);
+  border-radius: var(--radius-sm);
+  color: #1a1408;
+  font-weight: 600;
+  left: 16px;
+  padding: 10px 16px;
+  position: absolute;
+  top: -64px;
+  transition: top .15s ease;
+  z-index: 60;
+}
+.skip-link:focus { top: 16px; }
+.mixer-btn { min-height: 32px; min-width: 32px; }
+.track-power { min-height: 34px; min-width: 34px; }
+.link-button { padding: 6px 2px; }
+
+.auth-gate {
+  align-items: center;
+  backdrop-filter: blur(10px);
+  background: rgba(8, 6, 16, .82);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 24px;
+  position: fixed;
+  z-index: 70;
+}
+.auth-gate.hidden { display: none; }
+body.auth-locked { overflow: hidden; }
+.auth-card {
+  background: linear-gradient(160deg, rgba(38, 30, 62, .96), rgba(20, 16, 34, .98));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, .55);
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+  padding: 28px;
+  width: 100%;
+}
+.auth-card h2 { font-size: 22px; margin: 0; }
+.auth-copy { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; }
+.auth-field { display: grid; gap: 6px; font-size: 12px; }
+.auth-field span { color: var(--text-muted); letter-spacing: .04em; text-transform: uppercase; }
+.auth-field small { color: var(--text-muted); font-size: 11px; }
+.auth-field input {
+  background: rgba(10, 8, 20, .8);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.auth-field input:focus-visible { border-color: var(--gold); box-shadow: var(--focus-ring); }
+#authCode { font-size: 22px; letter-spacing: .35em; text-align: center; }
+.auth-message { font-size: 12px; margin: 0; min-height: 18px; }
+.auth-message[data-kind="warning"] { color: #ffb4a8; }
+.auth-message[data-kind="success"] { color: #9be7b4; }
+.auth-actions { display: grid; gap: 8px; }
+.auth-actions .button { justify-content: center; }

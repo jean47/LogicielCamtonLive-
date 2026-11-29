@@ -1,6 +1,7 @@
 import { LIVE_PROFILES, PLATFORM_DETAILS, PLATFORM_IDS, captureConstraints } from './platforms.js';
 import { createCompositor } from './compositor.js';
 import { createAudioDesk } from './audio-desk.js';
+import { createAuthScreen } from './auth-screen.js';
 import { WIRING_STEPS } from './audio-line-input.js';
 import releaseNotes from './release-notes.json';
 import { parseNotes, shouldAnnounce } from './whats-new.js';
@@ -256,7 +257,8 @@ async function handleUpdateAction() {
   }
 }
 
-function showModal({ title, eyebrow = 'À SAVOIR', body, items = [], sections = [], mark = 'i', action = 'J’ai compris' }) {
+function showModal({ title, eyebrow = 'À SAVOIR', body, items = [], sections = [], mark = 'i', action = 'J’ai compris', onAction = null }) {
+  state.modalAction = typeof onAction === 'function' ? onAction : null;
   if (state.modalCleanup) {
     state.modalCleanup();
     state.modalCleanup = null;
@@ -308,6 +310,7 @@ function showModal({ title, eyebrow = 'À SAVOIR', body, items = [], sections = 
 }
 
 function closeModal() {
+  state.modalAction = null;
   if (state.modalCleanup) {
     state.modalCleanup();
     state.modalCleanup = null;
@@ -1778,7 +1781,10 @@ function init() {
   $$('.corner-btn').forEach((button) => {
     button.addEventListener('click', () => {
       state.overlayCorner = button.dataset.corner;
-      $$('.corner-btn').forEach((other) => other.classList.toggle('is-active', other === button));
+      $$('.corner-btn').forEach((other) => {
+        other.classList.toggle('is-active', other === button);
+        other.setAttribute('aria-pressed', String(other === button));
+      });
       state.compositor?.setOverlay(state.overlayStream, { corner: state.overlayCorner, scale: state.overlayScale });
     });
   });
@@ -1811,9 +1817,17 @@ function init() {
     });
   });
   $('#modalClose').addEventListener('click', closeModal);
-  $('#modalOk').addEventListener('click', closeModal);
+  $('#modalOk').addEventListener('click', () => {
+    const action = state.modalAction;
+    closeModal();
+    action?.();
+  });
   $('#modalBackdrop').addEventListener('click', (event) => { if (event.target === $('#modalBackdrop')) closeModal(); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    closeModal();
+    closeAddTrackMenu();
+  });
   $$('[data-nav], [data-step]').forEach((link) => link.addEventListener('click', (event) => {
     event.preventDefault();
     scrollToSection(link.getAttribute('href').slice(1));
@@ -1821,6 +1835,31 @@ function init() {
   if (navigator.mediaDevices?.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => loadDevices());
   loadDevices();
   refreshCredentialStatus();
+  const authScreen = createAuthScreen({
+    desktop,
+    onSignedIn: (email) => {
+      state.accountEmail = email;
+      const pill = $('#accountPill');
+      if (pill && email) {
+        pill.textContent = email;
+        pill.classList.remove('hidden');
+      }
+    },
+  });
+  $('#accountPill')?.addEventListener('click', () => {
+    showModal({
+      title: 'Ton compte',
+      eyebrow: 'COMPTE',
+      body: `Connecté en tant que ${state.accountEmail || 'ton compte'}. La déconnexion te ramène à l’écran de connexion.`,
+      mark: '☺',
+      action: 'Se déconnecter',
+      onAction: async () => {
+        await desktop.authLogout().catch(() => {});
+        window.location.reload();
+      },
+    });
+  });
+  authScreen.start();
   setTimeout(() => {
     if ($('#modalBackdrop')?.classList.contains('open')) return;
     announceWhatsNew();

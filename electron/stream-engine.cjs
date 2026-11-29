@@ -51,7 +51,18 @@ const VIDEO_ENCODERS = Object.freeze([
       '-b:v', `${profile.bitrate}k`, '-maxrate', `${profile.bitrate}k`,
       '-bufsize', `${profile.bitrate * 2}k`, '-g', String(profile.fps * 2), '-bf', '0'],
   },
+  {
+    // Présent dans la build LGPL Linux : encodeur logiciel, sans dépendre d'un GPU.
+    name: 'libopenh264',
+    label: 'OpenH264 (logiciel)',
+    pixFmt: 'yuv420p',
+    options: (profile) => ['-b:v', `${profile.bitrate}k`, '-maxrate', `${profile.bitrate}k`,
+      '-bufsize', `${profile.bitrate * 2}k`, '-g', String(profile.fps * 2)],
+  },
 ]);
+
+// Plateformes prises en charge : le moteur n'a de sens que là où un FFmpeg est fourni.
+const SUPPORTED_RUNTIMES = Object.freeze({ win32: ['x64'], linux: ['x64'] });
 const DEFAULT_ENCODER_NAME = 'h264_mf';
 
 function encoderByName(name) {
@@ -203,9 +214,11 @@ function createStreamEngine({ app, emit, deps = {} }) {
   const spawnProcess = deps.spawn || spawn;
   const runtimePlatform = deps.platform || process.platform;
   const runtimeArch = deps.arch || process.arch;
+  const binaryName = runtimePlatform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
+  const vendorFolder = `${runtimePlatform === 'win32' ? 'win' : runtimePlatform === 'darwin' ? 'mac' : 'linux'}-${runtimeArch}`;
   const resolveExecutable = deps.resolveExecutable || (() => (app.isPackaged
-    ? path.join(process.resourcesPath, 'ffmpeg', 'bin', 'ffmpeg.exe')
-    : path.join(__dirname, '..', 'vendor', 'ffmpeg', 'win-x64', 'bin', 'ffmpeg.exe')));
+    ? path.join(process.resourcesPath, 'ffmpeg', 'bin', binaryName)
+    : path.join(__dirname, '..', 'vendor', 'ffmpeg', vendorFolder, 'bin', binaryName)));
   const children = new Map();
   const encoderCache = new Map();
   let sessionEncoder = null;
@@ -336,8 +349,8 @@ function createStreamEngine({ app, emit, deps = {} }) {
   }
 
   async function start({ platforms, profileName, credentials }) {
-    if (runtimePlatform !== 'win32' || runtimeArch !== 'x64') {
-      throw new Error('Le moteur de diffusion est prévu pour l’application Windows x64.');
+    if (!SUPPORTED_RUNTIMES[runtimePlatform]?.includes(runtimeArch)) {
+      throw new Error(`Le moteur de diffusion n’est pas disponible sur ${runtimePlatform}/${runtimeArch}.`);
     }
     if (children.size) throw new Error('Une session de diffusion est déjà en cours.');
     const profile = PROFILES[profileName];
@@ -360,12 +373,12 @@ function createStreamEngine({ app, emit, deps = {} }) {
     try {
       await fs.access(executable);
     } catch {
-      throw new Error('Encodeur FFmpeg absent. Reconstruis le paquet Windows avec la commande indiquée dans le guide.');
+      throw new Error('Encodeur FFmpeg absent. Reconstruis le paquet avec la commande indiquée dans le guide.');
     }
     const encoderNames = await readEncoderNames(executable, spawnProcess);
-    if (!encoderNames.has('aac')) throw new Error('L’encodeur audio AAC est absent de ce paquet Windows.');
+    if (!encoderNames.has('aac')) throw new Error('L’encodeur audio AAC est absent de ce paquet.');
     const candidates = VIDEO_ENCODERS.filter((encoder) => encoderNames.has(encoder.name));
-    if (!candidates.length) throw new Error('Aucun encodeur H.264 n’est disponible dans ce paquet Windows.');
+    if (!candidates.length) throw new Error('Aucun encodeur H.264 n’est disponible dans ce paquet.');
     const selection = await selectEncoder(executable, profile, candidates);
     sessionEncoder = { name: selection.encoder.name, label: selection.encoder.label, verified: selection.verified };
 

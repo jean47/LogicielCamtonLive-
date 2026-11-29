@@ -1,6 +1,7 @@
 const path = require('node:path');
 const { app, BrowserWindow, desktopCapturer, ipcMain, safeStorage, session, shell } = require('electron');
 const { createSecretStore } = require('./secret-store.cjs');
+const { createAuthClient } = require('./auth-client.cjs');
 const { createStreamEngine } = require('./stream-engine.cjs');
 const { createUpdateService } = require('./update-service.cjs');
 const { createDisplayCaptureService } = require('./display-capture.cjs');
@@ -16,6 +17,7 @@ const isDevelopment = !app.isPackaged;
 let mainWindow;
 let isQuitting = false;
 let secretStore;
+let authClient;
 let streamEngine;
 let updateService;
 let displayCapture;
@@ -107,6 +109,12 @@ function emitRecordingState(state) {
 function emitUpdateState(status) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:state', status);
 }
+
+handleTrusted('auth:status', () => authClient.status());
+handleTrusted('auth:signup', (_event, email, password) => authClient.signup(email, password));
+handleTrusted('auth:login', (_event, email, password) => authClient.login(email, password));
+handleTrusted('auth:verify', (_event, email, code) => authClient.verify(email, code));
+handleTrusted('auth:logout', () => authClient.logout());
 
 handleTrusted('desktop:list-capture-sources', async () => {
   const sources = await displayCapture.listSources();
@@ -207,6 +215,7 @@ if (!singleInstance) {
 
 app.whenReady().then(() => {
   secretStore = createSecretStore({ app, safeStorage });
+  authClient = createAuthClient({ app, safeStorage });
   streamEngine = createStreamEngine({ app, emit: emitStreamStatus });
   updateService = createUpdateService({
     app,

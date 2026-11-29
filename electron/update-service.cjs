@@ -247,6 +247,9 @@ function createUpdateService({ app, emit, getIsStreaming, revealInFolder = () =>
   async function check() {
     if (checkPromise) return checkPromise;
     if (!app.isPackaged) return setState('disabled');
+    // L'installateur silencieux est un exécutable Windows : ailleurs, pas de mise à
+    // jour automatique, la nouvelle version se télécharge depuis la page des releases.
+    if (process.platform !== 'win32') return setState('up-to-date', { currentVersion: app.getVersion(), progress: 0 });
     checkPromise = (async () => {
       try {
         const manifest = await readFirstManifest(manifestUrl ? [manifestUrl] : manifestUrls);
