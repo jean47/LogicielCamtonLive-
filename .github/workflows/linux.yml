@@ -50,8 +50,10 @@ jobs:
       - name: Récupérer FFmpeg Linux
         run: npm run ffmpeg:fetch
 
+      # --publish never : l'envoi sur la release est fait plus bas par `gh`, pour
+      # éviter la publication implicite d'electron-builder sur un tag.
       - name: Empaqueter AppImage et deb
-        run: npx electron-builder --linux AppImage deb --x64
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
 
       - name: Lister les fichiers produits
         run: ls -la release/*.AppImage release/*.deb
