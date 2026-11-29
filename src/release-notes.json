@@ -1,10 +1,10 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "notes": [
-    "Nouveau : un compte Camton Live. Inscription, puis connexion avec un code à six chiffres reçu par e-mail. Les clés de diffusion restent sur ton poste, jamais sur le serveur.",
-    "L’écran de compte ne s’affiche que lorsqu’un serveur de comptes est configuré : sans réglage, l’application s’ouvre exactement comme avant.",
-    "Tous les boutons ont maintenant un nom lisible par un lecteur d’écran, un contour de focus visible et une cible d’au moins 32 px.",
-    "Un lien « Aller au contenu principal » apparaît au premier Tab, et les changements d’état du direct sont annoncés.",
+    "Camton Live existe maintenant aussi en paquet Linux : AppImage et .deb, avec FFmpeg embarqué.",
+    "Nouveau : un compte Camton Live. Inscription, puis connexion avec un code à six chiffres reçu par e-mail. Les clés de diffusion restent sur ton poste.",
+    "L’écran de compte ne s’affiche que si un serveur de comptes est configuré : sinon l’application s’ouvre comme avant.",
+    "Tous les boutons ont un nom lisible par un lecteur d’écran, un contour de focus visible et une cible d’au moins 32 px.",
     "Camton Live reste en bêta jusqu’à la version 1.0.0."
   ]
 }
